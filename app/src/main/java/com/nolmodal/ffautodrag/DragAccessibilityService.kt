@@ -17,7 +17,7 @@ class DragAccessibilityService : AccessibilityService() {
         @Volatile var enabled: Boolean = false
         @Volatile var centerX: Int = 0
         @Volatile var centerY: Int = 0
-        @Volatile var dragUpPx: Int = 18
+        @Volatile var dragUpPx: Int = 30
         @Volatile var spreadPx: Int = 3
         @Volatile var dragChance: Float = 1.0f
         @Volatile var rateLimitPerSec: Int = 10
@@ -48,7 +48,6 @@ class DragAccessibilityService : AccessibilityService() {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
-            lastStatus = "key volup"
             if (enabled) {
                 performAutoDrag()
                 return true
