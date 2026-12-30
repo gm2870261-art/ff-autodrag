@@ -22,6 +22,7 @@ class OverlayService : Service() {
     private lateinit var wm: WindowManager
     private var overlayView: View? = null
     private var toggleButton: Button? = null
+    private var dragButton: Button? = null
     private var statusView: TextView? = null
     private val handler = Handler(Looper.getMainLooper())
 
@@ -39,14 +40,11 @@ class OverlayService : Service() {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
 
-        val metrics = DisplayMetrics()
-        @Suppress("DEPRECATION")
-        wm.defaultDisplay.getRealMetrics(metrics)
-        DragAccessibilityService.centerX = metrics.widthPixels / 2
-        DragAccessibilityService.centerY = metrics.heightPixels / 2
+        setCenter()
 
         val view = LayoutInflater.from(this).inflate(R.layout.overlay_panel, null)
         toggleButton = view.findViewById(R.id.btnToggle)
+        dragButton = view.findViewById(R.id.btnDrag)
         statusView = view.findViewById(R.id.tvStatus2)
 
         val lp = WindowManager.LayoutParams(
@@ -72,6 +70,18 @@ class OverlayService : Service() {
             }
             DragAccessibilityService.enabled = !DragAccessibilityService.enabled
             toggleButton?.text = if (DragAccessibilityService.enabled) "ON" else "OFF"
+        }
+
+        dragButton?.setOnClickListener {
+            val svc = DragAccessibilityService.instance
+            if (svc == null) {
+                DragAccessibilityService.lastStatus = "no acc (panel)"
+                return@setOnClickListener
+            }
+            if (DragAccessibilityService.centerX <= 0 || DragAccessibilityService.centerY <= 0) {
+                setCenter()
+            }
+            svc.performAutoDrag()
         }
 
         view.setOnTouchListener(object : View.OnTouchListener {
@@ -111,6 +121,14 @@ class OverlayService : Service() {
         overlayView = view
         wm.addView(view, lp)
         handler.post(refresh)
+    }
+
+    private fun setCenter() {
+        val metrics = DisplayMetrics()
+        @Suppress("DEPRECATION")
+        wm.defaultDisplay.getRealMetrics(metrics)
+        DragAccessibilityService.centerX = metrics.widthPixels / 2
+        DragAccessibilityService.centerY = metrics.heightPixels / 2
     }
 
     override fun onDestroy() {
