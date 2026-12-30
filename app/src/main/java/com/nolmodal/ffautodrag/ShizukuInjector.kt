@@ -3,6 +3,7 @@ package com.nolmodal.ffautodrag
 import android.os.SystemClock
 import android.view.InputEvent
 import android.view.MotionEvent
+import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuBinderWrapper
 import rikka.shizuku.SystemServiceHelper
 
@@ -18,10 +19,6 @@ object ShizukuInjector {
         }
     }
 
-    /**
-     * Inject swipe ke atas (dy negatif = naik) lewat Shizuku -> InputManager.
-     * Mengembalikan true kalau semua event berhasil dikirim.
-     */
     fun injectSwipe(cx: Int, cy: Int, dx: Int, dy: Int, durationMs: Long): Boolean {
         if (!isReady()) return false
         return try {
