@@ -67,10 +67,18 @@ class DragAccessibilityService : AccessibilityService() {
 
         val dy = -Humanize.jitter(dragUpPx, spreadPx)
         val dx = Humanize.jitter(0, spreadPx)
-
         val duration = Humanize.dragDurationMs()
         val startDelay = Humanize.preDelayMs()
 
+        // Coba Shizuku dulu
+        if (ShizukuInjector.isReady()) {
+            lastStatus = "shizuku inject cx=$cx cy=$cy dy=$dy"
+            val ok = ShizukuInjector.injectSwipe(cx, cy, dx, dy, duration)
+            lastStatus = if (ok) "shizuku ok" else "shizuku gagal"
+            if (ok) return true
+        }
+
+        // Fallback: AccessibilityService gesture
         val path = Path().apply {
             moveTo(cx.toFloat(), cy.toFloat())
             val steps = 6
