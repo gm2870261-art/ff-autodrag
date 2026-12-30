@@ -17,7 +17,7 @@ class DragAccessibilityService : AccessibilityService() {
         @Volatile var enabled: Boolean = false
         @Volatile var centerX: Int = 0
         @Volatile var centerY: Int = 0
-        @Volatile var dragUpPx: Int = 30
+        @Volatile var dragUpPx: Int = 120
         @Volatile var spreadPx: Int = 3
         @Volatile var dragChance: Float = 1.0f
         @Volatile var rateLimitPerSec: Int = 10
