@@ -3,6 +3,7 @@ package com.nolmodal.ffautodrag
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import kotlin.math.hypot
 
@@ -39,6 +40,16 @@ class DragAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         super.onDestroy()
         instance = null
+    }
+
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+            if (enabled) {
+                performAutoDrag()
+                return true
+            }
+        }
+        return super.onKeyEvent(event)
     }
 
     fun performAutoDrag(): Boolean {
