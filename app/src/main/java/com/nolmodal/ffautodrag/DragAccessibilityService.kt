@@ -19,15 +19,18 @@ class DragAccessibilityService : AccessibilityService() {
         @Volatile var centerY: Int = 0
         @Volatile var dragUpPx: Int = 18
         @Volatile var spreadPx: Int = 3
-        @Volatile var dragChance: Float = 0.45f
-        @Volatile var rateLimitPerSec: Int = 3
+        @Volatile var dragChance: Float = 1.0f
+        @Volatile var rateLimitPerSec: Int = 10
 
         private val limiter = Humanize.RateLimiter(rateLimitPerSec)
+
+        @Volatile var lastStatus: String = "idle"
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        lastStatus = "connected"
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -35,6 +38,7 @@ class DragAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {
         instance = null
+        lastStatus = "interrupted"
     }
 
     override fun onDestroy() {
@@ -44,6 +48,7 @@ class DragAccessibilityService : AccessibilityService() {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+            lastStatus = "key volup"
             if (enabled) {
                 performAutoDrag()
                 return true
@@ -53,13 +58,13 @@ class DragAccessibilityService : AccessibilityService() {
     }
 
     fun performAutoDrag(): Boolean {
-        if (!enabled) return false
-        if (!limiter.allow()) return false
-        if (!Humanize.shouldDrag(dragChance)) return false
+        if (!enabled) { lastStatus = "not enabled"; return false }
+        if (!limiter.allow()) { lastStatus = "rate limit"; return false }
+        if (!Humanize.shouldDrag(dragChance)) { lastStatus = "chance skip"; return false }
 
         val cx = centerX
         val cy = centerY
-        if (cx <= 0 || cy <= 0) return false
+        if (cx <= 0 || cy <= 0) { lastStatus = "center=0"; return false }
 
         val dy = -Humanize.jitter(dragUpPx, spreadPx)
         val dx = Humanize.jitter(0, spreadPx)
@@ -83,9 +88,10 @@ class DragAccessibilityService : AccessibilityService() {
         val stroke = GestureDescription.StrokeDescription(path, startDelay, duration)
         val gesture = GestureDescription.Builder().addStroke(stroke).build()
 
+        lastStatus = "dispatch cx=$cx cy=$cy dy=$dy dur=$duration"
         return dispatchGesture(gesture, object : GestureResultCallback() {
-            override fun onCompleted(gestureDescription: GestureDescription?) { }
-            override fun onCancelled(gestureDescription: GestureDescription?) { }
+            override fun onCompleted(gestureDescription: GestureDescription?) { lastStatus = "gesture ok" }
+            override fun onCancelled(gestureDescription: GestureDescription?) { lastStatus = "gesture cancelled" }
         }, null)
     }
 
