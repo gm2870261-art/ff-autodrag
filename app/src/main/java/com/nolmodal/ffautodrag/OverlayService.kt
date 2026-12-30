@@ -5,7 +5,9 @@ import android.app.Service
 import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -13,12 +15,22 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.TextView
 
 class OverlayService : Service() {
 
     private lateinit var wm: WindowManager
     private var overlayView: View? = null
     private var toggleButton: Button? = null
+    private var statusView: TextView? = null
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val refresh = object : Runnable {
+        override fun run() {
+            statusView?.text = "acc=${DragAccessibilityService.instance != null} en=${DragAccessibilityService.enabled} cx=${DragAccessibilityService.centerX} cy=${DragAccessibilityService.centerY} st=${DragAccessibilityService.lastStatus}"
+            handler.postDelayed(this, 500)
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -35,6 +47,7 @@ class OverlayService : Service() {
 
         val view = LayoutInflater.from(this).inflate(R.layout.overlay_panel, null)
         toggleButton = view.findViewById(R.id.btnToggle)
+        statusView = view.findViewById(R.id.tvStatus2)
 
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -97,10 +110,12 @@ class OverlayService : Service() {
 
         overlayView = view
         wm.addView(view, lp)
+        handler.post(refresh)
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        handler.removeCallbacks(refresh)
         overlayView?.let { wm.removeView(it) }
         overlayView = null
     }
