@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
+import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -25,6 +26,12 @@ class OverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
+
+        val metrics = DisplayMetrics()
+        @Suppress("DEPRECATION")
+        wm.defaultDisplay.getRealMetrics(metrics)
+        DragAccessibilityService.centerX = metrics.widthPixels / 2
+        DragAccessibilityService.centerY = metrics.heightPixels / 2
 
         val view = LayoutInflater.from(this).inflate(R.layout.overlay_panel, null)
         toggleButton = view.findViewById(R.id.btnToggle)
