@@ -20,7 +20,7 @@ class DragAccessibilityService : AccessibilityService() {
         @Volatile var dragUpPx: Int = 120
         @Volatile var spreadPx: Int = 3
         @Volatile var dragChance: Float = 1.0f
-        @Volatile var rateLimitPerSec: Int = 10
+        @Volatile var rateLimitPerSec: Int = 30
 
         private val limiter = Humanize.RateLimiter(rateLimitPerSec)
 
@@ -70,15 +70,16 @@ class DragAccessibilityService : AccessibilityService() {
         val duration = Humanize.dragDurationMs()
         val startDelay = Humanize.preDelayMs()
 
-        // Coba Shizuku dulu
-        if (ShizukuInjector.isReady()) {
-            lastStatus = "shizuku inject cx=$cx cy=$cy dy=$dy"
+        val shReady = ShizukuInjector.isReady()
+        if (shReady) {
+            lastStatus = "shizuku inject"
             val ok = ShizukuInjector.injectSwipe(cx, cy, dx, dy, duration)
-            lastStatus = if (ok) "shizuku ok" else "shizuku gagal"
+            lastStatus = if (ok) "shizuku ok" else "shizuku err: ${ShizukuInjector.lastError}"
             if (ok) return true
+        } else {
+            lastStatus = "shz notready: ${ShizukuInjector.lastError}"
         }
 
-        // Fallback: AccessibilityService gesture
         val path = Path().apply {
             moveTo(cx.toFloat(), cy.toFloat())
             val steps = 6
